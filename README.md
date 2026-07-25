@@ -31,3 +31,13 @@ how i stay active = 🎾 + ⛳ + 🏋️‍♂️ <br/>
   
 </p>
 
+writing
+------------------
+<!-- Add posts/essays here. Newest first. -->
+- _Coming soon_
+
+projects
+------------------
+<!-- Add projects here. -->
+- _Coming soon_
+
