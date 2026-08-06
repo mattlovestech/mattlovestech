@@ -1,0 +1,41 @@
+name: Railway API
+
+# Runs automatically when a PR is opened against main and on every commit
+# pushed to that PR (synchronize/reopen), plus on merges/pushes to main.
+# Because it runs on `pull_request`, it reports as a required-capable status
+# check on the PR — it does not merely "run".
+on:
+  pull_request:
+    branches: [ "main" ]
+    types: [ opened, synchronize, reopened ]
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+concurrency:
+  group: railway-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  railway:
+    name: Railway API Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Railway CLI
+        run: npm install --global @railway/cli
+
+      # Deploys the API service and streams build logs; a failed build/deploy
+      # fails the check. Set the RAILWAY_SERVICE repo variable if the service
+      # is not named "api".
+      - name: Deploy API to Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --ci --service "${{ vars.RAILWAY_SERVICE || 'api' }}"
